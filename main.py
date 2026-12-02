@@ -1,3 +1,5 @@
+import os
+
 import requests
 import truststore
 import json
@@ -25,6 +27,7 @@ def get_unit_list(url : str): # Hämtar hem listan med alla bostäder och konver
         return response.json()
     else:
         client.send("Kunde inte nå servern", actions=[client.ViewAction(label="Oppna AFBostader", url="https://www.afbostader.se/lediga-bostader/"),])
+        return
 
 def sort_new_units(units: dict) -> dict: #Tar bort alla korridorsrum och novisch bostäder
     appartments = {}
@@ -39,6 +42,9 @@ def sort_new_units(units: dict) -> dict: #Tar bort alla korridorsrum och novisch
     return appartments
 
 def check_units(): #Hämtar de nya bostäder som lagts ut idag och skickar en notis med antalet nya bostäder som uppfyller villkoret
+    if (not os.path.exists(already_seen_units)):
+        with open(already_seen_units, 'w') as fp:
+            json.dump({}, fp)
     units = get_unit_list(URL)
     apps = sort_new_units(units)
     clean_up_units()
