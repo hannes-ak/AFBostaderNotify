@@ -46,6 +46,8 @@ def check_units(): #Hämtar de nya bostäder som lagts ut idag och skickar en no
         with open(already_seen_units, 'w') as fp:
             json.dump({}, fp)
     units = get_unit_list(URL)
+    if units is None:
+        return
     apps = sort_new_units(units)
     clean_up_units()
     new_units = save_and_compare_new_units(apps)
